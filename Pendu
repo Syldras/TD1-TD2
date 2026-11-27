@@ -1,0 +1,213 @@
+"""Jeu du pendu en ligne de commande."""
+
+import random
+
+MAX_ERREURS = 6
+
+MOTS = [
+    "ABRICOT",
+    "ARBRE",
+    "AVION",
+    "BALCON",
+    "BANANE",
+    "BATEAU",
+    "BONJOUR",
+    "BOUGIE",
+    "BUREAU",
+    "CAHIER",
+    "CAMION",
+    "CAROTTE",
+    "CERISE",
+    "CHAISE",
+    "CHAMBRE",
+    "CHAPEAU",
+    "CHAT",
+    "CHEMIN",
+    "CHEVAL",
+    "CHIEN",
+    "CHOCOLAT",
+    "CITRON",
+    "CLAVIER",
+    "CLOCHE",
+    "COLLINE",
+    "COUSSIN",
+    "CUISINE",
+    "DESSIN",
+    "DRAPEAU",
+    "ESCALIER",
+    "FLAMME",
+    "FLEUR",
+    "FONTAINE",
+    "FROMAGE",
+    "GARAGE",
+    "GIRAFE",
+    "GUITARE",
+    "HORLOGE",
+    "JARDIN",
+    "JOURNAL",
+    "LAMPE",l
+    l
+    "LAPIN",
+    "LIVRE",
+    "LUNE",
+    "MAISON",
+    "MANTEAU",
+    "MONTAGNE",
+    "NUAGE",
+    "OISEAU",
+    "ORDINATEUR",
+]
+
+ETAPES_PENDU = (
+    """
+  +---+
+  |   |
+      |
+      |
+      |
+      |
+=========
+""".strip("\n"),
+    """
+  +---+
+  |   |
+  O   |
+      |
+      |
+      |
+=========
+""".strip("\n"),
+    """
+  +---+
+  |   |
+  O   |
+  |   |
+      |
+      |
+=========
+""".strip("\n"),
+    """
+  +---+
+  |   |
+  O   |
+ /|   |
+      |
+      |
+=========
+""".strip("\n"),
+    """
+  +---+
+  |   |
+  O   |
+ /|\\  |
+      |
+      |
+=========
+""".strip("\n"),
+    """
+  +---+
+  |   |
+  O   |
+ /|\\  |
+ /    |
+      |
+=========
+""".strip("\n"),
+    """
+  +---+
+  |   |
+  O   |
+ /|\\  |
+ / \\  |
+      |
+=========
+""".strip("\n"),
+)
+
+
+def choisir_mot(mots: list[str] = MOTS) -> str:
+    """Tire aléatoirement un mot secret dans la liste."""
+    return random.choice(mots).upper()
+
+
+def formater_mot_masque(mot: str, lettres_trouvees: set[str]) -> str:
+    """Retourne le mot avec les lettres trouvées et des tirets pour les autres."""
+    return " ".join(lettre if lettre in lettres_trouvees else "_" for lettre in mot)
+
+
+def afficher_etat(
+    erreurs: int,
+    mot: str,
+    lettres_trouvees: set[str],
+    lettres_proposees: set[str],
+) -> None:
+    """Affiche la potence, le mot masqué, le compteur d'erreurs et les essais."""
+    print()
+    print(ETAPES_PENDU[erreurs])
+    print(f"Mot : {formater_mot_masque(mot, lettres_trouvees)}")
+    print(f"Erreurs : {erreurs}/{MAX_ERREURS}")
+    if lettres_proposees:
+        print(f"Lettres proposées : {' '.join(sorted(lettres_proposees))}")
+
+
+def demander_lettre(lettres_proposees: set[str]) -> str:
+    """Demande une nouvelle lettre valide (A-Z, insensible à la casse)."""
+    while True:
+        saisie = input("Proposez une lettre : ").strip().upper()
+        if len(saisie) != 1 or not ("A" <= saisie <= "Z"):
+            print("Veuillez saisir une seule lettre (A-Z, sans accent).")
+            continue
+        if saisie in lettres_proposees:
+            print(f"La lettre '{saisie}' a déjà été proposée (ignorée).")
+            continue
+        return saisie
+
+
+def jouer_partie() -> None:
+    """Exécute une partie complète du jeu du pendu."""
+    mot_secret = choisir_mot()
+    lettres_mot = set(mot_secret)
+    lettres_trouvees: set[str] = set()
+    lettres_proposees: set[str] = set()
+    erreurs = 0
+
+    while erreurs < MAX_ERREURS and not lettres_mot.issubset(lettres_trouvees):
+        afficher_etat(erreurs, mot_secret, lettres_trouvees, lettres_proposees)
+        lettre = demander_lettre(lettres_proposees)
+        lettres_proposees.add(lettre)
+
+        if lettre in lettres_mot:
+            lettres_trouvees.add(lettre)
+        else:
+            erreurs += 1
+
+    afficher_etat(erreurs, mot_secret, lettres_trouvees, lettres_proposees)
+    if lettres_mot.issubset(lettres_trouvees):
+        print(f"Mot complet : {mot_secret}")
+        print("Bravo !")
+    else:
+        print(f"Le mot était : {mot_secret}")
+        print("Perdu !")
+
+
+def demander_rejouer() -> bool:
+    """Demande au joueur s'il souhaite faire une nouvelle partie (y/n)."""
+    while True:
+        reponse = input("Rejouer ? (y/n) : ").strip().lower()
+        if reponse == "y":
+            return True
+        if reponse == "n":
+            return False
+        print("Veuillez répondre par 'y' ou 'n'.")
+
+
+def main() -> None:
+    """Boucle principale permettant d'enchaîner les parties."""
+    while True:
+        jouer_partie()
+        if not demander_rejouer():
+            break
+
+
+if __name__ == "__main__":
+    main()
